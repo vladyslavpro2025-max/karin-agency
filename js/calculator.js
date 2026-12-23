@@ -1,188 +1,218 @@
-const PRICE_CONFIG = window.PRICE_CONFIG;
+let currentUnit = "m";
 
-const materialSelect = document.getElementById("material");
-const unitSelect = document.getElementById("unit");
-const widthInput = document.getElementById("width");
-const heightInput = document.getElementById("height");
-const qtyInput = document.getElementById("qty");
-const dpiSelect = document.getElementById("dpi");
+function getModeConfig(modeId) {
+  const cfg = window.PRICE_CONFIG;
+  if (!cfg || !Array.isArray(cfg.modes)) return null;
+  return cfg.modes.find((m) => m.id === modeId) || cfg.modes[0];
+}
 
-const optEyelets = document.getElementById("opt-eyelets");
-const optHem = document.getElementById("opt-hem");
-const optLamination = document.getElementById("opt-lamination");
+function getSelectedMaterial() {
+  const modeRadio = document.querySelector('input[name="quality"]:checked');
+  const mode = getModeConfig(modeRadio ? modeRadio.value : "360");
+  const matRadio = document.querySelector('input[name="product"]:checked');
+  const materials = mode ? mode.materials : [];
+  return (
+    materials.find((m) => m.id === (matRadio ? matRadio.value : "")) ||
+    materials[0] || { id: "", name: "—", pricePerM2: 0, category: "banner" }
+  );
+}
 
-const previewBox = document.getElementById("previewBox");
-const previewLabel = document.getElementById("previewLabel");
-const areaOut = document.getElementById("areaOut");
-const totalOut = document.getElementById("totalOut");
-const orderBtn = document.getElementById("orderBtn");
+function renderMaterialCards(preferredId) {
+  const grid = document.getElementById("product-grid");
+  if (!grid) return;
 
-const STORAGE_KEY = "karin_order_draft";
+  const modeRadio = document.querySelector('input[name="quality"]:checked');
+  const mode = getModeConfig(modeRadio ? modeRadio.value : "360");
+  if (!mode) return;
 
-function initMaterials() {
-  if (!materialSelect || !PRICE_CONFIG || !Array.isArray(PRICE_CONFIG.materials)) {
-    console.error("PRICE_CONFIG не завантажився. Перевірте підключення js/price.js");
-    return;
-  }
+  const prevSelected =
+    preferredId ||
+    (document.querySelector('input[name="product"]:checked') || {}).value;
+  const activeId = mode.materials.some((m) => m.id === prevSelected)
+    ? prevSelected
+    : mode.materials[0]?.id;
 
-  materialSelect.innerHTML = PRICE_CONFIG.materials
+  grid.innerHTML = mode.materials
     .map(
-      (m) =>
-        `<option value="${m.id}">${m.name} — ${m.pricePerM2} ${PRICE_CONFIG.currency || "грн"}/м²</option>`
+      (m) => `
+      <label class="cursor-pointer relative">
+        <input type="radio" name="product" value="${m.id}" class="peer sr-only" ${
+          m.id === activeId ? "checked" : ""
+        } onchange="calculate()">
+        <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-brand-600 peer-checked:bg-brand-50/60 hover:border-brand-300 transition-all h-full">
+          <div class="flex justify-between items-start gap-2 mb-1">
+            <span class="font-bold text-navy-900 text-sm">${m.name}</span>
+            <span class="text-xs font-bold text-brand-600 bg-brand-100 px-2 py-0.5 rounded whitespace-nowrap">${m.pricePerM2} ₴/м²</span>
+          </div>
+          <p class="text-xs text-slate-500">${m.description}</p>
+        </div>
+      </label>
+    `
     )
     .join("");
+}
 
-  const urlMaterial = new URLSearchParams(window.location.search).get("material");
-  if (urlMaterial && PRICE_CONFIG.materials.some((m) => m.id === urlMaterial)) {
-    materialSelect.value = urlMaterial;
+function syncFinishingAvailability(material) {
+  const isBanner = material.category === "banner";
+  const optEyelets = document.getElementById("opt-eyelets");
+  const eyeletsLabel = document.getElementById("eyelets-wrapper");
+  const eyeletsHint = document.getElementById("eyelets-hint");
+
+  if (optEyelets) {
+    optEyelets.disabled = !isBanner;
+    if (!isBanner) optEyelets.checked = false;
+  }
+  if (eyeletsLabel) {
+    eyeletsLabel.classList.toggle("is-disabled", !isBanner);
+  }
+  if (eyeletsHint) {
+    eyeletsHint.textContent = isBanner
+      ? "Металеві кільця по периметру через кожні 30 см (5 ₴ / шт)."
+      : "Доступно лише для банерів.";
   }
 }
 
-function toMeters(value, unit) {
-  const num = Math.max(0, Number(value) || 0);
-  return unit === "cm" ? num / 100 : num;
+function setUnit(unit) {
+  if (currentUnit === unit) return;
+  const wInput = document.getElementById("input-width");
+  const hInput = document.getElementById("input-height");
+  let w = parseFloat(wInput.value) || 0;
+  let h = parseFloat(hInput.value) || 0;
+
+  if (unit === "cm") {
+    wInput.value = Math.round(w * 100);
+    hInput.value = Math.round(h * 100);
+    wInput.step = "1";
+    hInput.step = "1";
+    document.getElementById("unit-cm").className =
+      "px-3 py-1 rounded-md text-xs font-semibold transition-all bg-white text-brand-600 shadow-sm";
+    document.getElementById("unit-m").className =
+      "px-3 py-1 rounded-md text-xs font-semibold transition-all text-slate-600";
+  } else {
+    wInput.value = (w / 100).toFixed(2);
+    hInput.value = (h / 100).toFixed(2);
+    wInput.step = "0.1";
+    hInput.step = "0.1";
+    document.getElementById("unit-m").className =
+      "px-3 py-1 rounded-md text-xs font-semibold transition-all bg-white text-brand-600 shadow-sm";
+    document.getElementById("unit-cm").className =
+      "px-3 py-1 rounded-md text-xs font-semibold transition-all text-slate-600";
+  }
+
+  currentUnit = unit;
+  document.querySelectorAll(".unit-label").forEach((el) => (el.textContent = unit));
+  calculate();
 }
 
-function updatePreview(wMeters, hMeters) {
-  if (!previewBox || !previewLabel) return;
-
-  if (wMeters <= 0 || hMeters <= 0) {
-    previewBox.style.width = "160px";
-    previewBox.style.height = "100px";
-    previewLabel.textContent = "Вкажіть розміри";
-    return;
-  }
-
-  const maxW = 280;
-  const maxH = 180;
-  const ratio = wMeters / hMeters;
-
-  let w = maxW;
-  let h = w / ratio;
-  if (h > maxH) {
-    h = maxH;
-    w = h * ratio;
-  }
-
-  previewBox.style.width = `${Math.max(48, Math.round(w))}px`;
-  previewBox.style.height = `${Math.max(36, Math.round(h))}px`;
-  previewLabel.textContent = `${wMeters.toFixed(2)} × ${hMeters.toFixed(2)} м`;
-}
-
-function getFinishingList() {
-  const items = [];
-  if (optEyelets?.checked) items.push("Люверси / проклейка");
-  if (optHem?.checked) items.push("Підсилення краю");
-  if (optLamination?.checked) items.push("Ламінація");
-  return items.length ? items.join(", ") : "Без обробки";
-}
-
-function getCalculationData() {
-  const w = toMeters(widthInput?.value, unitSelect?.value);
-  const h = toMeters(heightInput?.value, unitSelect?.value);
-  const qty = Math.max(1, parseInt(qtyInput?.value, 10) || 1);
-  const dpi = Number(dpiSelect?.value) || 720;
-
-  const minArea = Number(PRICE_CONFIG.minAreaM2) || 0;
-  const rawArea = w * h;
-  const billableArea = rawArea > 0 ? Math.max(rawArea, minArea) : 0;
-  const perimeter = 2 * (w + h);
-
-  const material =
-    PRICE_CONFIG.materials.find((m) => m.id === materialSelect?.value) ||
-    PRICE_CONFIG.materials[0];
-  const dpiFactor = PRICE_CONFIG.dpiMultiplier?.[dpi] || 1;
-
-  let finishingPerUnit = 0;
-  if (optEyelets?.checked) {
-    finishingPerUnit += perimeter * (Number(PRICE_CONFIG.finishing?.eyeletsPerMeter) || 0);
-  }
-  if (optHem?.checked) {
-    finishingPerUnit += perimeter * (Number(PRICE_CONFIG.finishing?.hemPerMeter) || 0);
-  }
-  if (optLamination?.checked) {
-    finishingPerUnit += billableArea * (Number(PRICE_CONFIG.finishing?.laminationPerM2) || 0);
-  }
-
-  const unitPrice = billableArea * (Number(material.pricePerM2) || 0) * dpiFactor + finishingPerUnit;
-  const total = Math.round(unitPrice * qty);
-
-  return {
-    materialName: material.name,
-    sizeText: `${w.toFixed(2)} × ${h.toFixed(2)} м`,
-    qty,
-    dpi,
-    finishingText: getFinishingList(),
-    areaText: `${(rawArea * qty).toFixed(2)} м²`,
-    total,
-    currency: PRICE_CONFIG.currency || "грн"
-  };
+function calcEyeletsCount(perimeterMeters) {
+  if (perimeterMeters <= 0) return 0;
+  const step = window.PRICE_CONFIG?.finishing?.eyeletsStepM || 0.3;
+  return Math.max(4, Math.round(perimeterMeters / step));
 }
 
 function calculate() {
-  if (!PRICE_CONFIG) return;
+  const cfg = window.PRICE_CONFIG;
+  if (!cfg || !document.getElementById("product-grid")) return;
 
-  const w = toMeters(widthInput?.value, unitSelect?.value);
-  const h = toMeters(heightInput?.value, unitSelect?.value);
-  updatePreview(w, h);
+  const modeRadio = document.querySelector('input[name="quality"]:checked');
+  const mode = getModeConfig(modeRadio ? modeRadio.value : "360");
+  const material = getSelectedMaterial();
 
-  const data = getCalculationData();
-  if (areaOut) areaOut.textContent = data.areaText;
-  if (totalOut) totalOut.textContent = `${data.total.toLocaleString("uk-UA")} ${data.currency}`;
-}
+  syncFinishingAvailability(material);
 
-function initNavigation() {
-  const links = document.querySelectorAll("[data-page]");
-  const pages = document.querySelectorAll(".page");
-  if (!links.length || !pages.length) return;
+  let rawW = Math.max(0.01, parseFloat(document.getElementById("input-width").value) || 0);
+  let rawH = Math.max(0.01, parseFloat(document.getElementById("input-height").value) || 0);
+  const qty = Math.max(1, parseInt(document.getElementById("input-qty").value, 10) || 1);
 
-  links.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.page;
-      pages.forEach((p) => p.classList.toggle("is-active", p.id === `page-${target}`));
-      links.forEach((b) => b.classList.toggle("is-active", b.dataset.page === target));
-    });
-  });
-}
+  const wM = currentUnit === "cm" ? rawW / 100 : rawW;
+  const hM = currentUnit === "cm" ? rawH / 100 : rawH;
 
-initMaterials();
-initNavigation();
+  const areaOne = wM * hM;
+  const areaTotal = areaOne * qty;
+  const perimOne = 2 * (wM + hM);
+  const perimTotal = perimOne * qty;
 
-[
-  materialSelect,
-  unitSelect,
-  widthInput,
-  heightInput,
-  qtyInput,
-  dpiSelect,
-  optEyelets,
-  optHem,
-  optLamination
-].forEach((el) => {
-  el?.addEventListener("input", calculate);
-  el?.addEventListener("change", calculate);
-});
+  const baseCost = Math.round(areaTotal * material.pricePerM2);
 
-orderBtn?.addEventListener("click", () => {
-  const draft = getCalculationData();
-  try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
-  } catch (_) {
-    // Ігноруємо обмеження сховища, оскільки параметри дублюються в URL
+  let extraCost = 0;
+  const optEyelets = document.getElementById("opt-eyelets");
+  const eyeletsPrice = cfg.finishing.eyeletsPrice || 5;
+  const eyeletsCountOne =
+    optEyelets && optEyelets.checked && material.category === "banner"
+      ? calcEyeletsCount(perimOne)
+      : 0;
+  const eyeletsCountTotal = eyeletsCountOne * qty;
+
+  if (eyeletsCountTotal > 0) extraCost += eyeletsCountTotal * eyeletsPrice;
+  if (document.getElementById("opt-hemming")?.checked) extraCost += perimTotal * (cfg.finishing.hemPerMeter || 35);
+  if (document.getElementById("opt-lamination")?.checked) extraCost += areaTotal * (cfg.finishing.laminationPerM2 || 120);
+  if (document.getElementById("opt-stretcher")?.checked) extraCost += perimTotal * (cfg.finishing.stretcherPerMeter || 180);
+  extraCost = Math.round(extraCost);
+
+  const totalCost = baseCost + extraCost;
+
+  document.getElementById("sum-mode").textContent = mode ? mode.label : "360 DPI";
+  document.getElementById("sum-product").textContent = material.name;
+  document.getElementById("sum-area-one").textContent = areaOne.toFixed(2);
+  document.getElementById("sum-area-total").textContent = areaTotal.toFixed(2);
+  document.getElementById("sum-perim-one").textContent = perimOne.toFixed(2);
+  document.getElementById("sum-perim-total").textContent = perimTotal.toFixed(2);
+  document.getElementById("sum-base-cost").textContent = baseCost.toLocaleString("uk-UA") + " ₴";
+  document.getElementById("sum-extra-cost").textContent = extraCost.toLocaleString("uk-UA") + " ₴";
+  document.getElementById("sum-total").textContent = totalCost.toLocaleString("uk-UA");
+
+  const eyeletsBadge = document.getElementById("eyelets-count-badge");
+  if (eyeletsBadge) {
+    if (eyeletsCountOne > 0) {
+      eyeletsBadge.textContent = `${eyeletsCountOne} шт/виріб (${eyeletsCountTotal} всього)`;
+      eyeletsBadge.classList.remove("hidden");
+    } else {
+      eyeletsBadge.classList.add("hidden");
+    }
   }
 
-  const params = new URLSearchParams({
-    material: draft.materialName,
-    size: draft.sizeText,
-    qty: String(draft.qty),
-    dpi: String(draft.dpi),
-    finishing: draft.finishingText,
-    area: draft.areaText,
-    total: String(draft.total),
-    currency: draft.currency
-  });
+  updatePreviewBox(wM, hM, rawW, rawH, areaOne);
+}
 
-  window.location.href = `order.html?${params.toString()}`;
-});
+function updatePreviewBox(wM, hM, rawW, rawH, areaOne) {
+  const box = document.getElementById("preview-box");
+  if (!box) return;
+  const maxW = 220;
+  const maxH = 110;
+  const ratio = wM / hM;
 
-calculate();
+  let dispW, dispH;
+  if (ratio >= maxW / maxH) {
+    dispW = maxW;
+    dispH = Math.max(36, maxW / ratio);
+  } else {
+    dispH = maxH;
+    dispW = Math.max(54, maxH * ratio);
+  }
+
+  box.style.width = dispW + "px";
+  box.style.height = dispH + "px";
+  document.getElementById("preview-width-label").textContent = `${rawW} ${currentUnit}`;
+  document.getElementById("preview-height-label").textContent = `${rawH} ${currentUnit}`;
+  document.getElementById("preview-area-text").textContent = `${areaOne.toFixed(2)} м²`;
+}
+
+function onQualityChange() {
+  renderMaterialCards();
+  calculate();
+}
+
+// Ініціалізація з URL-параметрів (?mode=360&material=banner-cast)
+(function initCalculatorFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const urlMode = params.get("mode");
+  const urlMaterial = params.get("material");
+
+  if (urlMode) {
+    const modeRadio = document.querySelector(`input[name="quality"][value="${urlMode}"]`);
+    if (modeRadio) modeRadio.checked = true;
+  }
+
+  renderMaterialCards(urlMaterial || "banner-cast");
+  calculate();
+})();
