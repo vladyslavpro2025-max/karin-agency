@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Послуги — КАРІН</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 950: '#0a0f1d', 900: '#0f172a', 800: '#1e293b' },
+                        brand: { 900: '#1e3a8a', 600: '#2563eb', 500: '#3b82f6', 100: '#dbeafe', 50: '#eff6ff' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
+    <!-- ШАПКА -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="index.html" class="flex items-center gap-3 group text-left">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-navy-900 via-brand-900 to-brand-600 flex items-center justify-center text-white shadow-md group-hover:shadow-lg transition-all">
+                        <i data-lucide="printer" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-navy-900 block leading-none">КАРІН — <span class="text-brand-600">Агенція реклами</span></span>
+                        <span class="text-[11px] font-medium text-slate-500 tracking-wider uppercase">Широкоформатний друк</span>
+                    </div>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+                    <a href="index.html" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-slate-100 transition-colors">Головна</a>
+                    <a href="calculator.html" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
+                        <i data-lucide="calculator" class="w-4 h-4"></i> Калькулятор
+                    </a>
+                    <a href="services.html" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-slate-100 transition-colors active">Послуги</a>
+                    <a href="requirements.html" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-slate-100 transition-colors">Вимоги та портфоліо</a>
+                    <a href="contacts.html" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-slate-100 transition-colors">Контакти</a>
+                </nav>
+
+                <div class="hidden lg:flex items-center gap-4">
+                    <a href="tel:+380971234567" class="text-sm font-semibold text-navy-900 hover:text-brand-600 transition-colors flex items-center gap-2">
+                        <i data-lucide="phone" class="w-4 h-4 text-brand-600"></i>
+                        +38 (097) 123-45-67
+                    </a>
+                    <a href="calculator.html" class="bg-brand-600 hover:bg-brand-900 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm hover:shadow transition-all">
+                        Розрахувати ціну
+                    </a>
+                </div>
+
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-lg text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
+            <a href="index.html" class="nav-link block w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-700">Головна</a>
+            <a href="calculator.html" class="nav-link block w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-700 flex items-center gap-2">
+                <i data-lucide="calculator" class="w-4 h-4"></i> Калькулятор вартості
+            </a>
+            <a href="services.html" class="nav-link block w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-700 active">Послуги</a>
+            <a href="requirements.html" class="nav-link block w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-700">Вимоги та портфоліо</a>
+            <a href="contacts.html" class="nav-link block w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-700">Контакти</a>
+            <div class="pt-3 border-t border-slate-100 mt-2">
+                <a href="tel:+380971234567" class="flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-brand-900 bg-brand-50 rounded-lg">
+                    <i data-lucide="phone" class="w-4 h-4"></i> +38 (097) 123-45-67
+                </a>
+            </div>
+        </div>
+    </header>
+    <main class="flex-grow">
+        <div class="bg-navy-900 py-10 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h1 class="text-3xl font-extrabold text-white mb-2">Наші послуги</h1>
+                <p class="text-slate-300 text-sm sm:text-base">Оберіть потрібний напрямок для консультації або розрахунку вартості.</p>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+                <!-- Дизайн -->
+                <a href="contacts.html" class="group bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md hover:border-brand-300 transition-all flex flex-col items-center text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+                        <i data-lucide="pen-tool" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-navy-900 group-hover:text-brand-600 transition-colors">Дизайн</h3>
+                </a>
+
+                <!-- Багетна майстерня -->
+                <a href="contacts.html" class="group bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md hover:border-brand-300 transition-all flex flex-col items-center text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+                        <i data-lucide="frame" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-navy-900 group-hover:text-brand-600 transition-colors">Багетна майстерня</h3>
+                </a>
+
+                <!-- Поліграфія -->
+                <a href="contacts.html" class="group bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md hover:border-brand-300 transition-all flex flex-col items-center text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+                        <i data-lucide="book-open" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-navy-900 group-hover:text-brand-600 transition-colors">Поліграфія</h3>
+                </a>
+
+                <!-- Широкоформатний друк -->
+                <a href="calculator.html" class="group bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md hover:border-brand-300 transition-all flex flex-col items-center text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+                        <i data-lucide="printer" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-navy-900 group-hover:text-brand-600 transition-colors">Широкоформатний друк</h3>
+                </a>
+
+                <!-- Сувенірна продукція -->
+                <a href="contacts.html" class="group bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md hover:border-brand-300 transition-all flex flex-col items-center text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+                        <i data-lucide="gift" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-navy-900 group-hover:text-brand-600 transition-colors">Сувенірна продукція</h3>
+                </a>
+
+                <!-- Нагороди -->
+                <a href="contacts.html" class="group bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md hover:border-brand-300 transition-all flex flex-col items-center text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+                        <i data-lucide="award" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-navy-900 group-hover:text-brand-600 transition-colors">Нагороди</h3>
+                </a>
+            </div>
+        </div>
+    </main>
+    <!-- ФУТЕР -->
+    <footer class="bg-navy-950 text-slate-400 py-10 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm">
+            <div class="flex items-center gap-2 text-white font-bold">
+                <i data-lucide="printer" class="w-5 h-5 text-brand-500"></i> КАРІН
+            </div>
+            <p>© 2026 КАРІН — Агенція реклами. Усі права захищено.</p>
+            <div class="flex gap-4">
+                <a href="calculator.html" class="hover:text-white transition-colors">Калькулятор</a>
+                <a href="contacts.html" class="hover:text-white transition-colors">Контакти</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ТОСТ -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-navy-900 text-white px-5 py-3.5 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+        <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+        <span id="toast-message">Дякуємо! Заявку успішно відправлено.</span>
+    </div>
+    <script src="js/app.js"></script>
+</body>
+</html>
