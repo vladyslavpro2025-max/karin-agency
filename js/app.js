@@ -1,7 +1,7 @@
 lucide.createIcons();
 
 // Вставте сюди URL вашого розгорнутого Google Apps Script Web App (/exec)
-const GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyXoCYNifnW-_HzWPz3Irvx5F7OcrjZWPf0Y2TD6t8g8RnnFnJkqHNMk-bqiUt_VFXu/exec";
+const GOOGLE_SHEETS_WEBHOOK_URL = "";
 
 function toggleMobileMenu() {
   const menu = document.getElementById("mobile-menu");
@@ -111,7 +111,7 @@ async function handleOrderSubmit(e) {
     closeOrderModal();
     showToast(
       GOOGLE_SHEETS_WEBHOOK_URL
-        ? "Замовлення прийнято! Менеджер скоро зв’яжеться з вами!"
+        ? "Замовлення передано в Google Таблицю! Менеджер зв’яжеться з вами."
         : "Замовлення прийнято локально (додайте URL webhook у js/app.js для Google Таблиці)."
     );
     e.target.reset();
