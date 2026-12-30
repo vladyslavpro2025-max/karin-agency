@@ -1,3 +1,9 @@
+const EYELET_ALLOWED_IDS = new Set(["banner-cast", "banner-laminated", "banner-mesh"]);
+
+function isEyeletsAllowed(material) {
+  return Boolean(material && EYELET_ALLOWED_IDS.has(material.id));
+}
+
 let currentUnit = "m";
 
 function getModeConfig(modeId) {
@@ -53,7 +59,7 @@ function renderMaterialCards(preferredId) {
 }
 
 function syncFinishingAvailability(material) {
-  const isBanner = material.category === "banner";
+  const isBanner = isEyeletsAllowed(material);
   const optEyelets = document.getElementById("opt-eyelets");
   const eyeletsLabel = document.getElementById("eyelets-wrapper");
   const eyeletsHint = document.getElementById("eyelets-hint");
@@ -68,7 +74,7 @@ function syncFinishingAvailability(material) {
   if (eyeletsHint) {
     eyeletsHint.textContent = isBanner
       ? "Металеві кільця по периметру через кожні 30 см (5 ₴ / шт)."
-      : "Доступно лише для банерів.";
+      : "Люверси набиваються лише на банер литий, банер ламінований та банерну сітку.";
   }
 }
 
@@ -138,7 +144,7 @@ function calculate() {
   const optEyelets = document.getElementById("opt-eyelets");
   const eyeletsPrice = cfg.finishing.eyeletsPrice || 5;
   const eyeletsCountOne =
-    optEyelets && optEyelets.checked && material.category === "banner"
+    optEyelets && optEyelets.checked && isEyeletsAllowed(material)
       ? calcEyeletsCount(perimOne)
       : 0;
   const eyeletsCountTotal = eyeletsCountOne * qty;
